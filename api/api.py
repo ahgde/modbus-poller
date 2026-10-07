@@ -86,22 +86,26 @@ class API(QObject):
             if offset+6 >= len(registers):
                 break
             timestamp = int(registers[offset+0]) | int((registers[offset+1]<<16))
-            rfid = bytearray()
+            rfid_raw = bytearray()
             for j in range(4):
                 register = registers[offset + 2 + j]
-                rfid.append(register & 0xFF)
-                rfid.append((register >> 8) & 0xFF)
+                rfid_raw.append(register & 0xFF)
+                rfid_raw.append((register >> 8) & 0xFF)
+            if bytes(rfid_raw).startswith(b"NO_TAG"):
+                rfid = "NO TAG"
+            else:
+                rfid = bytes(rfid_raw).decode("ascii", errors="replace")
             status = registers[offset+6]
             battery = status & 0xFF
             vibration = (status>>8) & 0xFF
+            last_update = datetime.now()
             esls.append(ESLData(
                 esl_id = i + 1,
-                rfid = rfid.hex().upper(),
+                rfid = rfid,
                 battery = battery,
                 vibration = vibration,
                 timestamp = timestamp,
-                status = "New",
-                last_update=datetime.now()
+                last_update = last_update
             ))
         return esls
 
@@ -136,13 +140,17 @@ class Modbus(QObject):
             port = configuration.get("port")
             slave_id = int(configuration.get("slave_id", 1))
             baudrate = int(configuration.get("baudrate", 9600))
+            parity = int(configuration.get("parity", 0))
+            map = {0: minimalmodbus.serial.PARITY_NONE,
+                   1: minimalmodbus.serial.PARITY_ODD,
+                   2: minimalmodbus.serial.PARITY_EVEN}
             self._client = minimalmodbus.Instrument(
                 port,
                 slave_id,
                 mode=minimalmodbus.MODE_RTU)
             self._client.serial.baudrate = baudrate
             self._client.serial.bytesize = 8
-            self._client.serial.parity = minimalmodbus.serial.PARITY_NONE
+            self._client.serial.parity = map.get(parity)
             self._client.serial.stopbits = 1
             self._client.serial.timeout = 1
 
@@ -210,6 +218,7 @@ class Modbus(QObject):
                 functioncode=3)
             print(f"Response 2 received")
             registers.extend(registers_2)
+            print(f"{registers}\n")
             self.data_received.emit(registers)
         except (minimalmodbus.ModbusException, OSError, IOError, ValueError) as error:
             print(f"Read error: {error}")
@@ -237,3 +246,5 @@ class Modbus(QObject):
             self._connected = False
             self._polling = False
             self.shutdown_complete.emit()
+
+    

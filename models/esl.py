@@ -8,5 +8,4 @@ class ESLData:
     battery: int
     vibration: int
     timestamp: int
-    status: str
     last_update: datetime | None = None

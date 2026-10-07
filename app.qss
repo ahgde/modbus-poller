@@ -36,6 +36,44 @@ QWidget#centralWidget {
     background-color: #85E6F1;
 }
 
+QWidget#eslWidget {
+    background-color: #A9EEF4;
+    border: 2px solid #163C41;
+    border-radius: 6px;
+    color: #103A40;
+}
+
+QWidget#eslWidget QLabel {
+    color: #103A40;
+}
+
+QWidget#eslWidget[disabled="true"] {
+    background-color: #8ec8cd;
+    border: 2px solid #5d959c;
+    border-radius: 6px;
+    color: #5d959c;
+}
+
+QWidget#eslWidget[disabled="true"] QLabel {
+    color: #5d959c;
+    background-color: transparent
+}
+
+QWidget#eslWidgetHeader {
+    background-color: #a1d4d9;
+    border: 2px solid #3b666c;
+    border-radius: 6px;
+}
+
+QWidget#eslWidget[disabled="true"] QWidget#eslWidgetHeader {
+    background-color: transparent;
+    border: 2px solid #5d959c;
+}
+
+QWidget#eslWidget[disabled="true"] QWidget#eslWidgetHeader QLabel {
+    color: #5d959c;
+    background-color: transparent;
+}
 
 /* ============================================================
    LABELS
@@ -47,6 +85,17 @@ QLabel {
     border-radius: 0px;
 }
 
+QLabel#rfidLabel {
+    font-size: 14px;
+}
+
+QLabel#eslWidgetLabel {
+    font-size: 16px;
+}
+
+QLabel#tinyLabel {
+    font-size:11px;
+}
 
 /* ============================================================
    BUTTONS
@@ -74,7 +123,18 @@ QPushButton:disabled {
     color: #517F83;
 }
 
+QPushButton#comRefreshButton {
+    padding: 0px;
+    font-size: 16px;
+}
 
+QPushButton#statusLabel {
+    padding: 2px 6px;
+    font-size: 10px;
+    background-color: #ed8888;
+    border: 1.5px solid #5f121b;
+    border-radius:1px;
+}
 /* ============================================================
    CONFIGURATION
    ============================================================ */
@@ -155,40 +215,6 @@ QWidget#liveDataGridContent {
     background-color: transparent;
 }
 
-
-/* ============================================================
-   LIVE DATA TABLE
-   ============================================================ */
-
-QTableWidget#liveDataTable {
-    background-color: #A9EEF4;
-    alternate-background-color: #A9EEF4;
-    color: #103A40;
-    border: 1px solid #2B656B;
-    gridline-color: #2B656B;
-    outline: none;
-    selection-background-color: #46C4D2;
-    selection-color: #103A40;
-}
-
-QTableWidget#liveDataTable::item {
-    background-color: #85E6F1;
-    color: #103A40;
-    padding: 6px;
-}
-
-QTableWidget#liveDataTable::item:selected {
-    background-color: #46C4D2;
-    color: #103A40;
-}
-
-QHeaderView::section {
-    background-color: #A9EEF4;
-    color: #103A40;
-    padding: 7px 8px;
-    border: 1px solid #2B656B;
-    font-size: 12px;
-}
 
 
 /* ============================================================
