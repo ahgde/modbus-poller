@@ -71,12 +71,20 @@ class ESLWidget(QWidget):
         layout.addWidget(self.rfid_label)
         layout.addLayout(timestamp_layout)
 
+    def _refresh_style(self):
+        for widget in (self, *self.findChildren(QWidget)):
+            style = widget.style()
+            style.unpolish(widget)
+            style.polish(widget)
+            widget.update()
+
     def activate(self):
         if self.property("disabled") is False:
             return
         self.setProperty("disabled", False)
         self.style().unpolish(self)
         self.style().polish(self)
+        self._refresh_style()
         self.update()
 
     def _update_battery_icon(self, battery):
@@ -164,16 +172,6 @@ class LiveDataGrid(QGroupBox):
         self.setMinimumHeight(350)
         self.esl_widgets = {}
 
-        title_bar = QWidget()
-        title_bar.setObjectName("panelTitleBar")
-
-        title_layout = QVBoxLayout(title_bar)
-        title_layout.setContentsMargins(12, 8, 12, 8)
-
-        title_label = QLabel("ESL Data")
-        title_label.setObjectName("panelTitleLabel")
-        title_layout.addWidget(title_label)
-
         self.device_container = QWidget()
         self.device_container.setObjectName("liveDataGridContent")
 
@@ -203,11 +201,26 @@ class LiveDataGrid(QGroupBox):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addWidget(title_bar)
         layout.addWidget(scroll_area)
 
     def _isempty(self, esl):
-        return (esl.timestamp == 0 and esl.rfid == "0000000000000000" and esl.battery == 0 and esl.vibration == 0)
+        return (esl.timestamp == 0 and not esl.rfid.strip("\x00 \t\r\n") and esl.battery == 0 and esl.vibration == 0)
+
+    def clear(self):
+        for widget in self.esl_widgets.values():
+            widget.setProperty("disabled", True)
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
+            widget.update()
+            widget.last_alert_timestamp = None
+            widget._vibration_active = False
+            widget.rfid_label.setText("RFID: ")
+            widget.timestamp_label.setText("Timestamp: ")
+            widget.timestamp_label.setToolTip("")
+            widget.vibration_label.setText("Last Vibration: ")
+            widget.vibration_label.setToolTip("")
+            widget.status_label.setVisible(False)
+            widget._update_battery_icon(None)
 
     def update_data(self, esls):
         for esl in esls:

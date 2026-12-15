@@ -1,4 +1,6 @@
-from PySide6.QtCore import Signal, Qt
+import re
+
+from PySide6.QtCore import Signal, Qt, QSize
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -11,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
     QStyle
 )
-from PySide6.QtGui import QIntValidator, QFont
+from PySide6.QtGui import QIntValidator, QFont, QIcon, QPixmap, QPainter, QColor
 
 from serial.tools import list_ports
 
@@ -19,6 +21,7 @@ from serial.tools import list_ports
 class ConfigurePage(QGroupBox):
     connect_requested = Signal(dict)
     disconnect_requested = Signal()
+    settings_requested = Signal()
     start_polling_requested = Signal()
     stop_polling_requested = Signal()
     poll_interval_changed = Signal(int)
@@ -27,6 +30,7 @@ class ConfigurePage(QGroupBox):
         super().__init__(parent)
         self.setObjectName("configurationGroup")
         self._connected = False
+        self._monitoring_ready = False
         self._polling = False
         self.com_port_combo = QComboBox()
         self.com_refresh_button = QPushButton()
@@ -34,6 +38,16 @@ class ConfigurePage(QGroupBox):
         self.slave_id_edit = QLineEdit()
         self.parity_combo = QComboBox()
         self.poll_interval_edit = QLineEdit()
+        self.settings_button = QPushButton("")
+        icon = QIcon.fromTheme("applications-system")
+        pixmap = icon.pixmap(QSize(20, 20))
+        painter = QPainter(pixmap)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+        painter.fillRect(pixmap.rect(), QColor("black"))
+        painter.end()
+        self.settings_button.setIcon(QIcon(pixmap))
+        self.settings_button.setIconSize(QSize(25, 25))
+        self.settings_button.setToolTip("PaWR Settings")
         self.connect_button = QPushButton("Connect")
         self.poll_button = QPushButton("Start poll")
         for field in (
@@ -75,25 +89,21 @@ class ConfigurePage(QGroupBox):
 
         title_bar = QWidget()
         title_bar.setObjectName("panelTitleBar")
-        title_layout = QVBoxLayout(title_bar)
+        title_bar.setFixedHeight(44)
+        title_layout = QHBoxLayout(title_bar)
         title_layout.setContentsMargins(12, 8, 12, 8)
         title_label = QLabel("Configuration")
         title_label.setObjectName("panelTitleLabel")
         title_layout.addWidget(title_label)
 
         button_layout = QHBoxLayout()
+        button_layout.addWidget(self.settings_button)
         button_layout.addWidget(self.connect_button)
         button_layout.addWidget(self.poll_button)
 
         com_layout = QHBoxLayout()
         com_layout.addWidget(self.com_port_combo)
         com_layout.addWidget(self.com_refresh_button)
-
-        information_widget = QWidget()
-        information_widget.setObjectName("configurationContent")
-        information_layout = QVBoxLayout()
-        information_widget.setLayout(information_layout)
-        information_layout.setContentsMargins(4,4,4,4)
 
         left_form_layout = QFormLayout()
         left_form_layout.addRow("COM Port:", com_layout)
@@ -108,7 +118,6 @@ class ConfigurePage(QGroupBox):
         form_layout = QHBoxLayout()
         form_layout.addLayout(left_form_layout)
         form_layout.addLayout(right_layout)
-        form_layout.addWidget(information_widget)
 
         content = QWidget()
         content.setObjectName("configurationContent")
@@ -125,13 +134,15 @@ class ConfigurePage(QGroupBox):
     def _connect_signals(self):
         self.com_refresh_button.clicked.connect(self._refresh_com_ports)
         self.connect_button.clicked.connect(self._handle_connect)
+        self.settings_button.clicked.connect(self.settings_requested)
         self.poll_button.clicked.connect(self._handle_poll)
 
     def _refresh_com_ports(self):
         current_port = self.com_port_combo.currentText()
+        ports = [port.device for port in list_ports.comports()]
+        ports.sort(key=self._port_sort_key)
         self.com_port_combo.clear()
-        for port in list_ports.comports():
-            self.com_port_combo.addItem(port.device)
+        self.com_port_combo.addItems(ports)
         if current_port:
             index = self.com_port_combo.findText(current_port)
             if index >= 0:
@@ -140,6 +151,13 @@ class ConfigurePage(QGroupBox):
         index = self.com_port_combo.findText("COM8")
         if index >= 0:
             self.com_port_combo.setCurrentIndex(index)
+
+    @staticmethod
+    def _port_sort_key(port):
+        match = re.search(r"(\d+)$", port)
+        if match:
+            return (port[:match.start()].casefold(), int(match.group(1)), port.casefold())
+        return (port.casefold(), -1, port.casefold())
 
     def _handle_connect(self):
         if self._connected:
@@ -185,6 +203,20 @@ class ConfigurePage(QGroupBox):
 
     def set_connected(self, connected):
         self._connected = connected
+        self._monitoring_ready = False
+        if not connected:
+            self._polling = False
+        self._refresh_buttons()
+
+    def set_monitoring_status(self, status):
+        required_keys = {
+            "train_running",
+            "registered_count",
+            "synchronized_count",
+            "clients_with_recent_valid_response",
+            "unhealthy_count",
+            "manual_scan_state"}
+        self._monitoring_ready = self._connected and required_keys.issubset(status)
         self._refresh_buttons()
 
     def set_polling(self, polling):
@@ -194,8 +226,11 @@ class ConfigurePage(QGroupBox):
     def _refresh_buttons(self):
         self.com_refresh_button.setEnabled(not self._connected)
         self.connect_button.setText("Disconnect" if self._connected else "Connect")
+        self.connect_button.setToolTip("Disconnect from selected port" if self._connected else "Connect to selected port using current settings.")
         self.poll_button.setText("Stop Polling" if self._polling else "Start Polling")
-        self.poll_button.setEnabled(self._connected)
+        self.poll_button.setToolTip("Stop polling the modbus." if self._polling else "Start sending requests at set poll interval.")
+        self.poll_button.setEnabled((self._connected and self._monitoring_ready) or self._polling)
+        self.settings_button.setEnabled(self._connected and self._monitoring_ready and not self._polling)
         self.com_port_combo.setEnabled(not self._connected)
         self.baud_rate_combo.setEnabled(not self._connected)
         self.slave_id_edit.setEnabled(not self._connected)

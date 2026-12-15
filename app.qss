@@ -45,7 +45,38 @@ QWidget#eslWidget {
 
 QWidget#eslWidget QLabel {
     color: #103A40;
+    background-color: transparent;
 }
+
+QWidget#eslWidgetHeader {
+    background-color: #a1d4d9;
+    border: 2px solid #163C41;
+    border-radius: 6px;
+    color: #103A40;
+}
+
+QWidget#eslWidgetHeader QLabel {
+    background-color: transparent;
+    color: #103A40;
+}
+
+QWidget#eslWidget QLabel#tinyLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget QLabel#rfidLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget QPushButton#statusLabel {
+    color: #103A40;
+}
+
+
+
+/* DISABLED ESL */
 
 QWidget#eslWidget[disabled="true"] {
     background-color: #8ec8cd;
@@ -56,13 +87,7 @@ QWidget#eslWidget[disabled="true"] {
 
 QWidget#eslWidget[disabled="true"] QLabel {
     color: #5d959c;
-    background-color: transparent
-}
-
-QWidget#eslWidgetHeader {
-    background-color: #a1d4d9;
-    border: 2px solid #3b666c;
-    border-radius: 6px;
+    background-color: transparent;
 }
 
 QWidget#eslWidget[disabled="true"] QWidget#eslWidgetHeader {
@@ -73,6 +98,51 @@ QWidget#eslWidget[disabled="true"] QWidget#eslWidgetHeader {
 QWidget#eslWidget[disabled="true"] QWidget#eslWidgetHeader QLabel {
     color: #5d959c;
     background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="true"] QLabel#rfidLabel {
+    color: #5d959c;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="true"] QLabel#tinyLabel {
+    color: #5d959c;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="true"] QPushButton#statusLabel {
+    color: #5d959c;
+}
+
+/* ENABLED */
+
+QWidget#eslWidget[disabled="false"] QLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="false"] QWidget#eslWidgetHeader {
+    background-color: #a1d4d9;
+    border: 2px solid #163C41;
+}
+
+QWidget#eslWidget[disabled="false"] QWidget#eslWidgetHeader QLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="false"] QLabel#rfidLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="false"] QLabel#tinyLabel {
+    color: #103A40;
+    background-color: transparent;
+}
+
+QWidget#eslWidget[disabled="false"] QPushButton#statusLabel {
+    color: #103A40;
 }
 
 /* ============================================================
@@ -104,7 +174,7 @@ QLabel#tinyLabel {
 QPushButton {
     color: #103A40;
     padding: 8px 14px;
-    border-radius: 6px;
+    border-radius: 0px;
     border: 2px solid #2B656B;
     background-color: #46C4D2;
 }
@@ -135,11 +205,113 @@ QPushButton#statusLabel {
     border: 1.5px solid #5f121b;
     border-radius:1px;
 }
+
+QPushButton#unregButton {
+    color: #103A40;
+    padding: 4px 7px;
+    border-radius: 0px;
+    border: 2px solid #2B656B;
+    background-color: #46C4D2;
+}
+
+/* ============================================================
+  THIN BUTTONS
+   ============================================================ */
+
+QPushButton#thinButton {
+    color: #103A40;
+    padding: 4px 7px;
+    border-radius: 0px;
+    border: 2px solid #2B656B;
+    background-color: #46C4D2;
+}
+
+QPushButton#thinButton:hover {
+    background-color: #39B4C2;
+}
+
+QPushButton#thinButton:pressed {
+    background-color: #3A939D;
+}
+
+QPushButton#thinRedButton {
+    color: #5f121b;
+    padding: 4px 7px;
+    border-radius: 0px;
+    border: 2px solid #5f121b;
+    background-color: #ed8888;
+}
+
+QPushButton#thinRedButton:hover {
+    background-color: #aa4d4d;
+}
+
+QPushButton#thinRedButton:pressed {
+    background-color: #822626;
+}
+
+QPushButton#thinButton:disabled {
+    color: #517F83;
+    background-color: #93D8E0;
+    border: 2px solid #73B3B9;
+}
+
+QPushButton#thinRedButton:disabled {
+    color: #9b676d;
+    border: 2px solid #9a6c71;
+    background-color: #c29898;
+}
+
+/* ============================================================
+  TRAIN BUTTONS
+   ============================================================ */
+
+QToolButton#startTrainButton {
+    color: #103A40;
+    padding: 8px 16px;
+    border-radius: 0px;
+    border: 2px solid #2B656B;
+    background-color: #46C4D2;
+}
+
+QToolButton#startTrainButton:hover {
+    background-color: #39B4C2;
+}
+
+QToolButton#startTrainButton:pressed {
+    background-color: #3A939D;
+}
+
+QToolButton#startTrainButton[running="true"] {
+    color: #5f121b;
+    border: 2px solid #5f121b;
+    background-color: #ed8888;
+}
+
+QToolButton#startTrainButton[running="true"]:hover {
+    background-color: #aa4d4d;
+}
+
+QToolButton#startTrainButton[running="true"]:pressed {
+    background-color: #822626;
+}
+
+QToolButton#startTrainButton:disabled {
+    background-color: #93D8E0;
+    color: #5D959C;
+}
+QToolButton#startTrainButton[running="true"]:disabled {
+    color: #b6616b;
+    border: 2px solid #b6616b;
+    background-color: #c7a2a2;
+}
+
 /* ============================================================
    CONFIGURATION
    ============================================================ */
 
-QGroupBox#configurationGroup {
+QGroupBox#configurationGroup,
+QGroupBox#monitoringGroup {
     background-color: #A9EEF4;
     border: 2px solid #2B656B;
     border-radius: 0px;
@@ -148,7 +320,16 @@ QGroupBox#configurationGroup {
     color: #103A40;
 }
 
+QWidget#monitoringLeftWidget,
+QWidget#monitoringRightWidget {
+    background-color: transparent;
+}
+
 QWidget#configurationContent {
+    background-color: transparent;
+}
+
+QGroupBox#monitoringGroup QWidget#configurationContent QWidget {
     background-color: transparent;
 }
 
@@ -165,7 +346,7 @@ QLineEdit {
     background-color: #CFF6FA;
     color: #103A40;
     padding: 6px;
-    border-radius: 4px;
+    border-radius: 0px;
     border: 2px solid #2B656B;
 }
 
@@ -173,6 +354,12 @@ QLineEdit:disabled {
     background-color: #B7DEE2;
     color: #4E8B90;
     border: 2px solid #6FA3A8;
+}
+
+QGroupBox#monitoringGroup QWidget#configurationContent QLineEdit:disabled {
+    background-color: #CFF6FA;
+    color: #103A40;
+    border: 2px solid #2B656B;
 }
 
 QComboBox {
@@ -275,7 +462,6 @@ QLabel[state="idle"] {
     border: 2px solid #e8b339;
 }
 
-
 /* ============================================================
    SCROLLBARS
    ============================================================ */
@@ -339,4 +525,80 @@ QStatusBar {
 QStatusBar QLabel {
     background-color: transparent;
     color: #DFF9FB;
+}
+
+/* ============================================================
+   DISCOVERED CLIENTS
+   ============================================================ */
+
+QWidget#discoveredClientItem QLabel#discoveredClientId {
+    background-color: transparent;
+    color: #103A40;
+    border: none;
+    font-size: 16px;
+}
+
+QWidget#discoveredClientItem[disabled="true"] {
+    background-color: #8ec8cd;
+    border: 2px solid #5d959c;
+    border-radius: 6px;
+    color: #5d959c;
+}
+
+QWidget#discoveredClientItem[disabled="true"] QLabel#discoveredClientId {
+    color: #5d959c;
+}
+
+QWidget#discoveredClientItem[disabled="false"] {
+    background-color: #A9EEF4;
+    border: 2px solid #163C41;
+}
+
+QWidget#discoveredClientItem[disabled="false"] QLabel#discoveredClientId {
+    color: #183c40;
+}
+
+QWidget#discoveredClientItem[disabled="false"]:hover {
+    background-color: #75bdc3;
+    border: 2px solid #103A40;
+}
+
+QWidget#discoveredClientItem[disabled="false"][selected="true"] {
+    background-color: #75bdc3;
+    border: 3px solid #103A40;
+}
+
+QWidget#discoveredClientItem[disabled="false"][selected="true"]:hover {
+    background-color: #66aeb5;
+    border: 3px solid #103A40;
+}
+
+QGroupBox#discoveredClientGrid {
+    background-color: transparent;
+    border: none;
+}
+
+QScrollArea#discoveredClientScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+QScrollArea#discoveredClientScrollArea QWidget#qt_scrollarea_viewport,
+QWidget#discoveredClientGridContent {
+    background-color: transparent;
+    border: none;
+}
+
+
+/* ============================================================
+   LOGGER
+   ============================================================ */
+
+QTextEdit#log {
+    background-color: #130826;
+    color: #d4d4d4;
+    border: none;
+    padding: 8px;
+    selection-background-color: #49356b;
+    selection-color: #ffffff;
 }
